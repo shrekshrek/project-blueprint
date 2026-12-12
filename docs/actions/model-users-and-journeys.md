@@ -5,11 +5,9 @@ description: "Model users and journeys during Blueprint planning or explicit pro
 
 # model-users-and-journeys
 
-Model who acts, what they are trying to achieve, and how value is experienced end to end.
-
 ## Use when
 
-Human or system actors, jobs, scenarios, workflow, touchpoints, failure paths, or operational participation affect product scope. It may be not applicable for a purely technical library with no user or operator workflow.
+Trace end-to-end value when human or system actors, jobs, scenarios, workflows, touchpoints, failures or operations affect scope. A technical library without user or operator workflows may skip this.
 
 ## Inputs
 

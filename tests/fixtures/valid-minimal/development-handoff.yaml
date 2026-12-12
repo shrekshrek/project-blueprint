@@ -14,3 +14,9 @@ requires_development_authorization: true
 confirmed_contracts: []
 accepted_assumptions: []
 open_blockers: []
+decision_candidates: []
+validation:
+  - Check that the daily entry appears in the weekly review
+recommended_workflow:
+  next_system: project-workflow
+  action: project-init

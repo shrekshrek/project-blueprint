@@ -5,11 +5,9 @@ description: "Frame project value, feasibility and constraints within Blueprint 
 
 # frame-project
 
-Establish whether the project is worth pursuing and what decision the blueprint must enable.
-
 ## Use when
 
-Within Blueprint planning or an explicit project-framing request, value, desired outcome, sponsor, constraints, feasibility, evidence, or success criteria are unclear or disputed. Open-ended inception starts with `plan-project`. It may be skipped when an accepted charter covers the same scope and has not materially changed.
+Assess whether to proceed and what to decide when value, outcome, sponsor, constraints, feasibility, evidence or success criteria are unclear or disputed. Start open-ended inception with `plan-project`. You may skip this if an accepted, materially unchanged charter covers the scope.
 
 ## Inputs
 

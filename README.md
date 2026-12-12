@@ -15,25 +15,12 @@ project-workflow or another implementation process (only after user approval)
 
 ## Planning skills
 
-The original single `$plan-project` prototype is now a manager over nine focused planning skills:
+Start with `$plan-project` to create, resume or revise a blueprint. For a decision shared by several features, ask it to resolve just that question. For example, agree on which system owns customer records before planning an import and a reporting feature.
 
-| Skill | Responsibility |
-|---|---|
-| `$plan-project` | Adaptively route, resume, revise, and complete the planning conversation |
-| `$frame-project` | Establish value, feasibility, constraints, and success |
-| `$model-users-and-journeys` | Model actors, scenarios, journeys, and operational touchpoints |
-| `$define-product-scope` | Define capabilities, modules, MVP, acceptance, and non-goals |
-| `$model-domain` | Clarify language, rules, ownership, and bounded contexts |
-| `$design-architecture` | Select the minimum sufficient structural and runtime views |
-| `$model-data` | Select data models according to relational, graph, RAG, event, or pipeline shape |
-| `$plan-delivery` | Create vertical learning slices and the development handoff |
-| `$review-blueprint` | Run independent risk-routed review |
-
-Five internal support roles provide evidence research, product challenge, domain/data review, architecture review, and consistency audit. They are invoked only when applicable; they are not a fixed five-agent ceremony.
+Use the [planning actions](docs/actions/README.md#planning-actions) for a focused question and the [support roles](docs/reviewers/README.md) for independent checks. The relevant decisions and risks determine which of the nine skills and five roles apply.
 
 ## Method
 
-- `plan-project` keeps the user conversation and recommends the next highest-value decision.
 - Planning uses a risk-routed diverge-then-converge loop: it broadens when research or concern coverage can change the direction, then stops after material boundaries and unknowns are closed or explicitly deferred.
 - Inputs already supplied are not asked again.
 - Material choices remain `confirmed`, `assumption`, `deferred`, or `out_of_scope`; cited facts support decisions but do not constitute user acceptance.
@@ -58,8 +45,6 @@ docs/specs/                   current product truth
 docs/adr/                     durable cross-feature architecture decisions
 ```
 
-Each skill loads its canonical action and the roles applicable to that decision.
-
 ## Blueprint location
 
 For an implementation repository, keep the planning package under `docs/blueprint/`:
@@ -76,6 +61,12 @@ docs/blueprint/
 The directory is a default convention, not a migration requirement. Existing blueprints may stay elsewhere
 when `manifest.yaml` clearly identifies the canonical root. Larger projects may add subsystem packages below
 the same directory.
+
+To verify an individual handoff from a source checkout, run
+`node scripts/validate-blueprint.cjs docs/blueprint --handoff 09-development-handoff.yaml`.
+Use the actual root and manifest-listed filename. A successful check reports the current version,
+first slice and development authorization. A ready plan can still have `not_granted` permission.
+Installed skills include the validator and [YAML parser](scripts/vendor/README.md) under `plan-project/resources/scripts/`.
 
 ## Install
 

@@ -1,25 +1,8 @@
 # Blueprint actions
 
-This directory is the canonical action layer for Project Blueprint. Each action owns one planning decision boundary: applicability, inputs, interaction, outputs, completion conditions, and review boundaries.
+Each planning action owns one decision and supplies its skill's metadata and references.
 
-Each public action supplies the discovery metadata and runtime references for its generated skill entry.
-
-## Shared conventions
-
-Run the [shared validator](../../scripts/validate-blueprint.cjs) with the project blueprint directory as its argument. When delegating, give the reviewer the [support-role contract](../reviewers/README.md), its role file and the evidence for its scope.
-
-Use repository and web tools only when the current evidence question requires them. Keep Markdown, YAML and Mermaid sources readable and cite changed artifact paths. Read supporting references only for the current decision. For a section link, read the heading and its subsections. Reuse unchanged material already in context and follow further links only when the current action needs them.
-
-- `plan-project` owns the user conversation, state transitions, conflict explanation, and final approval.
-- Other actions may also be invoked directly. When invoked directly, they update only their own scope and return a next-action recommendation.
-- Specialist actions apply within active Blueprint planning or an explicitly requested project-level planning task. Ordinary feature design, schema changes and internal refactoring in a stable project stay in its implementation workflow; technical subject matter alone does not trigger Blueprint.
-- Track material choices using the [assertion states](../methodology/artifact-contract.md#assertion-states); cite facts separately with their verification limits.
-- Do not re-ask information already present in the invocation or blueprint.
-- Ask only questions that can change a material decision; normally ask one high-impact question at a time.
-- Keep planning economical, not artificially small: explore all applicable material concerns before converging, use one decision cluster per loop, and stop only after remaining unknowns are explicitly deferred or immaterial.
-- Record omissions when their rationale or revisit trigger matters to a decision, risk or handoff.
-- When organizing decisions or files, follow the [storage convention](../methodology/artifact-contract.md#storage-convention). When changing confirmed content, apply the [revision protocol](../methodology/subsystem-and-revision.md#revision-protocol) and its impact closure for major subsystem changes.
-- Planning stops at an approved AI-ready blueprint and handoff. Starting implementation or invoking another workflow requires explicit authorization distinct from content approval; preserve it when already supplied.
+## Planning actions
 
 | Action | Decision boundary |
 |---|---|
@@ -32,3 +15,13 @@ Use repository and web tools only when the current evidence question requires th
 | [`model-data`](model-data.md) | Select and define data models, ownership, lifecycle, and controls |
 | [`plan-delivery`](plan-delivery.md) | Convert confirmed decisions into vertical slices and a development handoff |
 | [`review-blueprint`](review-blueprint.md) | Run independent, risk-routed review and aggregate findings |
+
+## Shared conventions
+
+- `plan-project` manages conversation, state transitions, conflicts and final approval. Directly invoked actions update only their scope and recommend the next action.
+- Use specialists during Blueprint planning or explicitly requested project planning. Ordinary feature design, schema changes and refactoring under settled rules stay in the implementation workflow.
+- Ask only material, unanswered questions, usually one at a time. Follow [planning economy](../methodology/interaction-and-routing.md#planning-economy). Record omissions when reasons or revisit triggers affect decisions, risks or handoff.
+- Read only needed references, including child headings for linked sections. Reuse unchanged context. Use repository or web tools only for current evidence needs. Give reviewers their [support contract](../reviewers/README.md), role and scoped evidence.
+- Track [assertion states](../methodology/artifact-contract.md#assertion-states) for choices. Cite facts and verification limits separately. Follow [storage rules](../methodology/artifact-contract.md#storage-convention). For changes to confirmed content, apply the [revision protocol](../methodology/subsystem-and-revision.md#revision-protocol), including impact closure for major subsystem revisions.
+- Keep Markdown, YAML and Mermaid readable. Cite changed paths. [Validate](../../scripts/validate-blueprint.cjs) the saved blueprint directory. Discussions and standalone decisions without a blueprint need neither manifest nor validation.
+- Stop at the requested result. Development or another workflow requires explicit authorization separate from content approval. Honor existing valid grants.

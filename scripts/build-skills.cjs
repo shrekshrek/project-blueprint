@@ -37,23 +37,19 @@ function renderEntry(name, version) {
   if (!metadata || metadata[1] !== name) throw new Error("Invalid skill metadata: " + file);
 
   const resourcePath = path.posix.relative(name, resourceOwner + "/resources");
-  const shared = "docs/actions/README.md";
+  const shared = "docs/actions/README.md#shared-conventions";
   const refs = new Set(localReferences(file, source));
-  const reviewers = new Set([...refs].map(ref => ref.split("#")[0])
-    .filter(ref => ref.startsWith("docs/reviewers/") && !ref.endsWith("/README.md")));
-  if (reviewers.size) refs.add("docs/reviewers/README.md");
+  if ([...refs].some(ref => ref.startsWith("docs/reviewers/"))) refs.add("docs/reviewers/README.md");
   refs.add("docs/methodology/");
   refs.delete(file);
   refs.delete(shared);
   const lines = [
     "---", "name: " + name, "description: " + metadata[2], "metadata:", `  version: "${version}"`, "---",
     "", "# " + name, "",
-    `Match the user's language and preserve file language. Read [the action](${resourcePath}/${file}) and [the shared conventions](${resourcePath}/${shared}) completely and follow both.`,
+    `Match the user's language and preserve file language. Read and follow [the full action](${resourcePath}/${file}) and the [shared conventions section](${resourcePath}/${shared}).`,
+    "", "References as needed by the action or reviewer", "",
   ];
-  if (refs.size) {
-    lines.push("", "Use these references when the action or assigned reviewer calls for them:", "");
-    for (const ref of refs) lines.push(`- [${ref}](${resourcePath}/${ref})`);
-  }
+  for (const ref of refs) lines.push(`- [${path.posix.basename(ref)}](${resourcePath}/${ref})`);
   return lines.join("\n") + "\n";
 }
 
@@ -69,9 +65,10 @@ function build(output) {
   const version = fs.readFileSync(path.join(root, "VERSION"), "utf8").trim();
   if (!/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(version)) throw new Error("Invalid VERSION");
 
-  // Package only version-controlled runtime assets.
+  // Discover documentation from Git. Copy the parser and its license as an explicit pair.
   const files = execFileSync("git", ["ls-files", "-z", "--", ...resources], { cwd: root, encoding: "utf8" })
     .split("\0").filter(Boolean);
+  files.push("scripts/vendor/js-yaml.cjs", "scripts/vendor/js-yaml.LICENSE");
   for (const resource of resources) {
     if (!files.some(file => file === resource || file.startsWith(resource + "/"))) {
       throw new Error("Missing runtime asset: " + resource);
@@ -97,6 +94,7 @@ function build(output) {
   }
   const validator = path.join(resourceDir, "scripts/validate-blueprint.cjs");
   execFileSync(process.execPath, [validator, path.join(root, "tests/fixtures/valid-minimal")], { stdio: "inherit" });
+  execFileSync(process.execPath, [path.join(root, "scripts/check-handoff.cjs"), validator], { stdio: "inherit" });
   execFileSync(process.execPath, [path.join(root, "scripts/check-skill-contracts.cjs"), path.join(output, "skills")], { stdio: "inherit" });
   console.log("Built " + actions.length + " skills with shared resources, version " + version);
 }

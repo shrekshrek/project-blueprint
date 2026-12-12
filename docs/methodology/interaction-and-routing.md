@@ -29,26 +29,14 @@ Apply the [storage convention](artifact-contract.md#storage-convention) before c
 
 ## Planning economy
 
-Planning economy does not mean doing fewer planning actions. It means spending effort where it reduces uncertainty
-or establishes a boundary. Use a deliberate diverge-then-converge loop:
+Spend effort where it reduces uncertainty or establishes a boundary. A complex project may need broad coverage.
 
 1. **Explore** — cover the applicable concerns, gather material or volatile evidence, surface conflicts, model
    users/domain/data/architecture concerns, and compare alternatives when they can change the direction.
-2. **Converge** — confirm boundaries, owners, authoritative data, quality risks, selected views, delivery slices,
-   and handoff; then merge, defer, or omit work whose decision value is now exhausted.
+2. **Converge** — confirm boundaries, owners, authoritative data, quality risks, selected views, delivery slices
+   and handoff. Merge, defer or omit work that can no longer change a decision.
 
-Expand planning when the concern is material, uncertain, disputed, irreversible, cross-boundary, or able to change
-the next safe decision. Do not expand merely for speculative completeness, framework detail, or future features.
-Each action must have an information-gain or boundary-setting reason, but action count is not a budget and a
-complex project may need broad coverage before it can safely converge.
-
-Each interaction loop should normally focus on one decision cluster. Group questions when they share that decision
-and answering them together improves evidence or reduces rework. Dispatch specialists and collect external evidence
-when their findings can materially change the model; do not skip research just to reach a quick answer. Review the
-selected scope after exploration and again at convergence; review is not a substitute for missing discovery.
-
-Stop only when the remaining unknowns are either immaterial or explicitly recorded as assumptions/deferred items
-with validation and revisit triggers, and the next safe development decision is clear.
+Expand material concerns according to [next-action selection](#next-action-selection). Skip speculative framework or future-feature detail. Dispatch specialists and gather external evidence when findings can materially change the model. Review the selected scope after exploration and at convergence, returning to discovery if material evidence is missing.
 
 Choose approaches by correctness, clarity, feasibility, delivery and verification cost, compatibility and maintenance. A broader redesign may be simpler overall than local patches. Investigate missing facts first; recommend an approach, and discuss alternatives when their consequences materially differ.
 
@@ -62,9 +50,7 @@ Do not force the nine actions into a fixed sequence. Rank unresolved decisions u
 - cross-module or cross-subsystem reach;
 - whether the decision blocks the next safe implementation choice.
 
-Recommend one decision cluster and explain why it comes next. The user may accept, redirect, defer, skip, return to an earlier decision, or finish early.
-A broad exploration may produce a larger internal decision inventory, but show it as context and ask the user only
-for the next decision cluster; do not turn the inventory into a questionnaire.
+Recommend one decision cluster and explain why it comes next. Group related questions when that improves evidence or reduces rework. Keep other decisions as brief context. The user may accept, redirect, defer, skip, revisit or finish early.
 
 ## Interaction loop
 
@@ -80,7 +66,7 @@ Keep aids separate from application code. Capture accepted behavior, exclusions 
 
 ## Stop conditions
 
-Planning may stop when the next development decision is safe, not when every possible artifact exists. Final handoff requires:
+Converge once the next development decision is safe and remaining unknowns are immaterial or recorded as assumptions with validation actions or deferred items with revisit triggers. Final handoff requires:
 
 - coherent first outcome and non-goals;
 - no hidden high-impact blocker;
@@ -88,6 +74,4 @@ Planning may stop when the next development decision is safe, not when every pos
 - sufficient architecture/data views for selected concerns;
 - actionable validation for remaining assumptions;
 - a first vertical slice and read-first list;
-- explicit approval of the blueprint content.
-
-Blueprint approval alone does not authorize development. Record an explicit grant when supplied, including in the same request as approval; preserve it within its accepted scope. Return the handoff without starting implementation.
+- explicit content approval under the [handoff contract](artifact-contract.md#handoff).

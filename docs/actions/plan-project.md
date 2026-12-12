@@ -5,57 +5,43 @@ description: "Use when two or more features need one shared decision, such as wh
 
 # plan-project
 
-Adaptive manager for creating, resuming, revising, or reviewing an AI-ready project blueprint.
-
 ## Use when
 
-- a software project starts from an idea or broad requirements;
-- an existing project needs re-baselining after scope or schema churn;
-- onboarding or feature discovery exposes a project-level decision shared by several features;
-- a partial blueprint needs to resume;
-- the user wants readiness review without starting implementation.
-
-Do not use for ordinary feature planning inside a stable project.
-
-## Required references
-
-Use the relevant sections of [interaction and routing](../methodology/interaction-and-routing.md) to start or resume planning. Consult the [artifact contract](../methodology/artifact-contract.md) when creating or updating blueprint records.
-Use [view selection](../methodology/view-selection.md) when choosing views and [subsystem planning and revision](../methodology/subsystem-and-revision.md) when planning subsystems or revising confirmed decisions. Read the selected specialist action before invoking it. Route applicable support through [evidence research](../reviewers/evidence-researcher.md), [product challenge](../reviewers/product-challenger.md), [domain and data](../reviewers/domain-data-reviewer.md), [architecture](../reviewers/architecture-reviewer.md) or [consistency](../reviewers/consistency-auditor.md).
+Start from an idea, rebaseline after scope or schema churn, resume a blueprint, assess readiness or resolve a rule shared across features. Keep ordinary feature work under settled rules in Workflow.
 
 ## Inputs
 
-User context, optional existing blueprint, repository evidence, preferred interaction style, requested scope, and any time/risk constraints.
+Use the user's scope, context, interaction preferences, time and risk constraints, existing blueprint and repository evidence.
+
+## Required references
+
+Start or resume with [interaction and routing](../methodology/interaction-and-routing.md). For records use [artifact rules](../methodology/artifact-contract.md), for representations [view selection](../methodology/view-selection.md), for subsystems or confirmed changes [subsystem planning and revision](../methodology/subsystem-and-revision.md).
+
+Request [evidence research](../reviewers/evidence-researcher.md), [product challenge](../reviewers/product-challenger.md), [domain and data](../reviewers/domain-data-reviewer.md), [architecture](../reviewers/architecture-reviewer.md) or [consistency](../reviewers/consistency-auditor.md) support as needed.
 
 ## Workflow
 
-When asked only to resolve a shared decision, show the affected features, proposed rule and consequences with a brief example or table. If a diagram would make the choice clearer, [choose the view that answers the open question](../methodology/view-selection.md#conditional-catalog). Ask about the material choice still open. Once settled, update its existing owner when authorized, or return the conclusion in conversation. Stop there. A change to an accepted Blueprint still follows its revision protocol, including affected reviews and handoff validity. Create a new manifest and development handoff only when delivering a blueprint.
+Track each requested outcome and its limits separately. If asked both, cover routing for one target and a [first delivery slice](plan-delivery.md#method) for another. Keep discussion-only results in conversation.
 
-For a project blueprint:
+**One shared decision.** Show affected features, proposed rule and consequences with an example, table or [helpful diagram](../methodology/view-selection.md#conditional-catalog). Ask about the open choice. Once settled, update the existing owner if authorized or answer in conversation. Apply required revisions, reviews and handoff checks to accepted blueprints. Stop without creating a new manifest or handoff.
 
-1. Detect `greenfield`, `rebaseline`, or `review`; ingest existing answers and evidence.
-2. Summarize current truth, assumptions, conflicts, exclusions, blockers, and current scope.
-3. Choose where the open decisions belong and select the specialist actions they need.
-4. Select the unresolved decision with the highest impact, uncertainty, irreversibility, cross-boundary reach, or blocking effect.
-5. Explain the recommended next action and invoke it with bounded inputs. Keep broader discovered decisions as an internal inventory or concise context; ask the user only for the next decision cluster.
-6. Persist established facts and accepted choices at useful conclusions. Present unresolved material choices for decision; reuse explicit answers and authorization.
-7. Pause, skip, deepen a subsystem, or revisit an earlier decision when requested.
-8. Before handoff, invoke `review-blueprint` at a risk-appropriate depth and run structural validation when available.
-9. Remove repeated narrative and present confirmed decisions, assumptions, deferred items, blockers, first slice, and read-first list.
-10. Obtain content approval if still missing. Record explicit development authorization separately, preserving any valid prior grant; return the handoff without starting implementation.
+**Project blueprint**
+
+1. Establish project mode and [planning state](../methodology/interaction-and-routing.md#planning-state) from existing answers and evidence.
+2. [Explore and converge](../methodology/interaction-and-routing.md#planning-economy). Explain the [next decision](../methodology/interaction-and-routing.md#next-action-selection) and recommend its [owning action](README.md#planning-actions). Read the selected contract before invoking it with bounded inputs.
+3. Explain conflicts and seek decisions on material choices. Save facts and accepted decisions at useful milestones. Honor prior answers and grants. Pause, skip, revisit or deepen a subsystem on request.
+4. Before handoff, run [risk-based review](review-blueprint.md). Validate structure when available.
+5. Remove repetition. Present decisions, assumptions, deferrals, blockers, first slice and read-first list. Check [stop conditions](../methodology/interaction-and-routing.md#stop-conditions) and obtain missing content approval.
+6. Save approval and development permission under the [handoff contract](../methodology/artifact-contract.md#handoff). Run the [validator](../../scripts/validate-blueprint.cjs) on the saved approved blueprint with `--handoff` for the delivered file. If it fails or cannot run, report the gap and withhold final readiness.
 
 ## Outputs
 
-For a bounded decision, return the decision or remaining blocker and its source when available. For a project blueprint, return updated blueprint state, action/applicability record, artifact/view decisions, revision history when applicable, review result, and development handoff.
+Return the bounded rule or blocker with its source when available. For a blueprint, return updated state, action applicability, artifact and view decisions, applicable revision history, review result and handoff.
 
 ## Completion
 
-A bounded request ends when the user can act on the agreed rule or see what blocks it. A project blueprint is sufficient for the next safe development decision and the user has explicitly approved its content. Development authorization may remain `not_granted`; completeness is not measured by executing every action.
+A full handoff requires approval and validation. Development permission may remain `not_granted`.
 
 ## Invariants
 
-- Keep user conversation ownership.
-- Do not hide conflicting specialist findings.
-- Do not mark unsupported decisions `confirmed`.
-- Do not expand every subsystem automatically.
-- Do not confuse planning economy with skipping discovery: cover applicable material concerns and research before converging, while rejecting speculative completeness that cannot change a decision or reduce a material risk.
-- Write authorized blueprint documents in the selected root; leave application code and runtime configuration unchanged.
+Never confirm unsupported decisions or automatically expand every subsystem. Write only authorized blueprint documents under the selected root. Leave application code and runtime configuration unchanged.

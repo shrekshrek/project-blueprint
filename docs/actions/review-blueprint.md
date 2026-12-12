@@ -5,19 +5,17 @@ description: "Independently review a blueprint using risk-routed product, eviden
 
 # review-blueprint
 
-Run independent, risk-routed review over a stable blueprint snapshot and aggregate actionable findings.
-
 ## Use when
 
-A blueprint is approaching handoff, a material module/subsystem was revised, or an existing blueprint needs readiness review. Final handoff review cannot be replaced by the generating action's self-summary.
+Review readiness before handoff, after material module or subsystem revision, or on request. A generator's self-summary cannot replace final review.
 
 ## Inputs
 
-Stable blueprint snapshot, requested scope, concern/risk register, source evidence, current blockers, and review depth. Bound the snapshot with the current scope, selected canonical artifacts, and `blueprint_version` when present. Refer to reviewed concerns and decisions by an existing stable ID or by `artifact#section`; review does not create IDs merely to describe coverage.
+Finish planned edits. Freeze the scope, canonical artifacts and `blueprint_version` if present. Include review depth, concerns, risks, sources and blockers. Cite existing IDs or `artifact#section` without inventing IDs for coverage.
 
 ## Mechanical prerequisites
 
-Check required artifacts for the selected depth, valid assertion/view statuses, unique IDs, resolvable references, parent/child links, omission rationale, and handoff approval boundary. Mechanical failure remains visible; it does not justify inventing missing content.
+Check depth-specific artifacts, assertion and view statuses, unique IDs, references, parent/child links, omission rationale and handoff approval limits. Report failures without filling gaps by assumption.
 
 ## Role routing
 
@@ -27,17 +25,17 @@ Check required artifacts for the selected depth, valid assertion/view statuses, 
 - [architecture-reviewer](../reviewers/architecture-reviewer.md): material system/quality risks or disputed architecture boundaries.
 - [consistency-auditor](../reviewers/consistency-auditor.md): every final handoff and every major revision.
 
-Run domain-data and architecture review independently on the same stable snapshot when both apply. Give roles only the evidence required by their contract; do not include the expected verdict.
-
 ## Review execution
 
-Before dispatch, finish planned edits and freeze the selected inputs. Select roles by the risks above; explain omissions only when needed to understand coverage. Give each applicable role the current boundary and its evidence. If inputs change before aggregation, suspend aggregation and inspect the dependency impact. Rerun affected roles and consistency checks on the new boundary. Reuse a completed report only after verifying its inputs, assumptions and dependencies remain valid for that boundary; record the reuse and basis. Uncertain impact requires fresh review. Reuse never substitutes for missing or failed review.
+Give each applicable role the same frozen boundary and only its required evidence. Withhold expected verdicts. Run applicable domain-data and architecture reviews independently. Explain omissions when coverage depends on them.
 
-Only inside this multi-role review boundary, progress messages are status-only and non-authoritative. Each role returns one terminal report after completing its bounded scope, citing the reviewed existing IDs or `artifact#section` references and every unverified area. The manager waits for every required terminal report before aggregating findings or mutating the blueprint. This terminal-report rule does not restrict a specialist role invoked by another planning action to support the normal user decision loop.
+During multi-role review, progress is status only. Each role returns one terminal report covering its entire scope, citing reviewed IDs or `artifact#section` and all unverified areas. Wait for every required report before aggregating or editing. Ordinary specialist support during planning remains interactive.
+
+If inputs change, suspend aggregation and check dependencies. Rerun affected roles and consistency checks on the new snapshot. Reuse a completed report only after verifying its inputs, assumptions and dependencies still hold. Record reuse and basis. Require fresh review for uncertain impact, missing or failed reports.
 
 ## Aggregation
 
-Deduplicate by root cause without merging distinct professional disagreements. Present severity, evidence, affected decisions/artifacts, proposed options, and unverified items. The manager explains conflicts and asks the user to decide tradeoffs.
+Deduplicate root causes while preserving disagreements. Present severity, evidence, affected decisions and artifacts, options and unverified items. The manager explains conflicts and asks the user to decide tradeoffs.
 
 ## Verdicts
 
@@ -51,4 +49,4 @@ Snapshot boundary, applicability record, execution/fallback record, reviewed sco
 
 ## Invariants
 
-No role takes over user dialogue; unavailable dispatch is disclosed; no required review is silently skipped; all aggregated findings must be valid for the current boundary; review never marks unsupported content confirmed.
+Keep dialogue with the manager. Disclose fallback, cover every required review, aggregate only current findings and never confirm unsupported content.
