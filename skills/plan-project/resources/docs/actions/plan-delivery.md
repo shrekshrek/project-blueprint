@@ -5,11 +5,9 @@ description: "Turn a confirmed blueprint into vertical learning slices and an AI
 
 # plan-delivery
 
-Convert a confirmed planning baseline into learning-oriented vertical slices and an AI-ready development handoff.
-
 ## Use when
 
-The user wants to move from blueprint decisions toward implementation planning. It may be skipped for review-only work that does not request delivery planning.
+Plan implementation from confirmed blueprint decisions. You may skip this for review alone.
 
 ## Inputs
 
@@ -19,13 +17,14 @@ Confirmed charter and scope, scenarios, domain/data ownership, selected architec
 
 1. Rank delivery risks and unknowns by impact and uncertainty.
 2. Define vertical slices that produce observable user or operational outcomes.
+   For cross-system data, trace a source record through initial setup and routine maintenance to the visible
+   result. Identify who resolves ambiguous matches or conflicting manual edits. Include a downstream check
+   for updates and revocation when applicable.
 3. Link each slice to scenarios, capabilities, contexts, data, contracts, quality risks, dependencies, acceptance evidence, and learning goals.
 4. Choose the first slice for maximum useful learning with acceptable risk, not merely easiest technical setup.
 5. Identify decisions that may need ADRs during implementation; do not create them preemptively.
-6. Build a read-first list and confirmed-contract/accepted-assumption set.
-7. Keep unresolved blockers visible and attach validation actions and owners.
-8. Build the handoff using the [handoff contract](../methodology/artifact-contract.md#handoff), including its state, references and preserved development authorization.
-9. Recommend the workflow action appropriate to the target baseline and task under that contract; do not invoke it. Existing project content alone does not require personalization.
+6. Keep unresolved blockers visible with validation actions and owners.
+7. Apply the [handoff contract](../methodology/artifact-contract.md#handoff) to assemble references, confirmed contracts and accepted assumptions, record approval and permission, and recommend the next action without invoking it.
 
 ## Outputs
 

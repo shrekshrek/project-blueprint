@@ -5,11 +5,9 @@ description: "Clarify domain rules and ownership during Blueprint planning or ex
 
 # model-domain
 
-Clarify business language, rules, responsibility, and ownership before choosing technical structure.
-
 ## Use when
 
-The project has meaningful business rules, multiple subdomains, terminology conflict, lifecycle invariants, cross-team ownership, or authoritative-data ambiguity. It may be not applicable for simple CRUD where language, rules, and ownership are unambiguous.
+Resolve business rules, subdomains, terminology conflicts, lifecycle invariants, cross-team ownership or authoritative-data ambiguity before choosing technical structure. Simple CRUD with clear language, rules and ownership may skip this.
 
 ## Inputs
 

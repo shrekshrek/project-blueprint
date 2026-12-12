@@ -5,11 +5,9 @@ description: "Define project capabilities, MVP and non-goals during Blueprint pl
 
 # define-product-scope
 
-Turn validated outcomes and scenarios into a coherent product boundary and MVP.
-
 ## Use when
 
-Capabilities, modules, MVP, priorities, non-goals, acceptance, or success measures are unclear or unstable. It may be minimized for review-only work with a fixed accepted scope.
+Clarify unclear or unstable capabilities, modules, priorities, MVP, non-goals, acceptance or success measures using validated outcomes and scenarios. You may minimize this work for review of fixed, accepted scope.
 
 ## Inputs
 

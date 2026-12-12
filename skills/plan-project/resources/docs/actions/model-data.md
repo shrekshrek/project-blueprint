@@ -5,15 +5,9 @@ description: "Model data ownership, representations and lifecycle during Bluepri
 
 # model-data
 
-Choose data representations that match the project's information shape, ownership, lifecycle, and risk.
-
 ## Use when
 
-Within the shared Blueprint applicability boundary, the system persists, exchanges, governs, migrates, retrieves, or derives material information. It may be not applicable for a stateless utility with no exchanged state.
-
-## Required reference
-
-Read [view selection](../methodology/view-selection.md).
+Match representations to information shape and risk when the system persists, exchanges, governs, migrates, retrieves or derives material information. A stateless utility exchanging no state may skip this.
 
 ## Inputs
 
@@ -23,13 +17,7 @@ Scenarios, domain concepts and owners, system responsibilities, data uses, lifec
 
 1. Define business information concepts and meanings before storage structures.
 2. Record authoritative owner, producers/consumers, identifiers, lifecycle, classification, retention, deletion, and migration concerns.
-3. Select models by shape:
-   - conceptual information model for shared meaning;
-   - logical ER for relational cardinality and constraints;
-   - ontology/graph for knowledge relationships or inference;
-   - document/chunk/embedding/index for RAG;
-   - event schemas and state models for event-driven lifecycle;
-   - data flow/lineage for pipelines and governance.
+3. Apply [view selection](../methodology/view-selection.md) and choose models for the information shape from the [conditional catalog](../methodology/view-selection.md#conditional-catalog).
 4. Detail physical schemas where existing systems, migrations, cross-slice contracts or implementation readiness require them. Distinguish observed schemas, accepted constraints and provisional choices. Provisional means the design is unresolved, not that the table or its data is temporary.
 5. Invoke [domain-data-reviewer](../reviewers/domain-data-reviewer.md) for important persistence, semantic complexity, sensitive data, or cross-system contracts.
 6. Reconcile ownership changes with domain, architecture, and subsystem contracts.

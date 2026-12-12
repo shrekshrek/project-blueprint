@@ -1,178 +1,191 @@
 #!/usr/bin/env node
 const fs = require("node:fs");
 const path = require("node:path");
+const yaml = require("./vendor/js-yaml.cjs");
 
-const root = path.resolve(process.argv[2] || ".");
+const [directory = ".", ...options] = process.argv.slice(2);
+const [flag, requested] = options;
+if (directory === "--handoff" || (options.length && (options.length !== 2 || flag !== "--handoff" || !requested))) {
+  console.error("Usage: node validate-blueprint.cjs <blueprint-directory> [--handoff <relative-yaml-path>]");
+  process.exit(2);
+}
+const root = path.resolve(directory);
 const errors = [];
-const manifestPath = path.join(root, "manifest.yaml");
-let manifestDevelopmentAuthorization = null;
-let manifest = "";
-let canonicalFiles = [];
-const canonicalText = new Map();
+const referencedIds = new Set();
+const text = value => typeof value === "string" && value.trim().length > 0;
+const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
 
-function error(message) { errors.push(message); }
-function scalar(content, key) {
-  const value = content.match(new RegExp(`^${key}:[ \t]*["']?([^"'#\\n]+)["']?[ \t]*(?:#.*)?$`, "m"))?.[1]?.trim();
-  return ["null", "~", ""].includes(value) ? undefined : value;
-}
-function sectionItems(content, section) {
-  const inline = content.match(new RegExp(`^${section}:\\s*\\[([^\\]\\n]*)\\]\\s*(?:#.*)?$`, "m"));
-  if (inline) return inline[1].trim() ? inline[1].split(",").map((item) => item.trim().replace(/^["']|["']$/g, "")) : [];
-  const lines = content.split(/\r?\n/);
-  const start = lines.findIndex((line) => new RegExp(`^${section}:\\s*$`).test(line));
-  if (start < 0) return null;
-  const items = [];
-  for (let i = start + 1; i < lines.length; i += 1) {
-    if (/^[A-Za-z0-9_-]+:\s*/.test(lines[i])) break;
-    const match = lines[i].match(/^\s{2}-\s*(?:path:\s*)?["']?([^"'#]+?)["']?\s*(?:#.*)?$/);
-    if (match) items.push(match[1].trim());
-    else if (lines[i].trim() && !lines[i].trim().startsWith("#")) return null;
+function parseYaml(source, file) {
+  try {
+    // load accepts one document and rejects duplicate keys. Only data types from
+    // the core schema are needed, even when reading auxiliary YAML artifacts.
+    return yaml.load(source, { schema: yaml.CORE_SCHEMA });
+  } catch (e) {
+    const reason = e.reason === "duplicated mapping key" ? "duplicate key" : e.reason;
+    const location = e.mark ? `:${e.mark.line + 1}:${e.mark.column + 1}` : "";
+    errors.push(`${file}${location}: invalid YAML: ${reason || e.message}`);
   }
-  return items.length ? items : null;
-}
-function records(content, section) {
-  const lines = content.split(/\r?\n/);
-  const start = lines.findIndex((line) => new RegExp(`^${section}:\\s*$`).test(line));
-  if (start < 0) return null;
-  const result = [];
-  let current = null;
-  for (let i = start + 1; i < lines.length; i += 1) {
-    const line = lines[i];
-    if (/^[A-Za-z0-9_-]+:\s*/.test(line)) break;
-    const first = line.match(/^\s{2}-\s*([A-Za-z0-9_-]+):\s*(.*?)\s*$/);
-    const next = line.match(/^\s{4}([A-Za-z0-9_-]+):\s*(.*?)\s*$/);
-    if (first) {
-      current = { [first[1]]: first[2].replace(/^["']|["']$/g, "") };
-      result.push(current);
-    } else if (next && current) {
-      current[next[1]] = next[2].replace(/^["']|["']$/g, "");
-    }
-  }
-  return result;
 }
 
-function checkDuplicateKeys(content, label) {
-  const seen = new Set();
-  for (const match of content.matchAll(/^([A-Za-z0-9_-]+):/gm)) {
-    if (seen.has(match[1])) error(`${label}: duplicate key ${match[1]}`);
-    seen.add(match[1]);
-  }
-}
 function safeFile(relative, label) {
   const target = path.resolve(root, relative);
-  if (path.isAbsolute(relative) || !target.startsWith(`${root}${path.sep}`)) {
-    error(`${label}: file escapes blueprint root: ${relative}`); return null;
+  if (path.isAbsolute(relative) || !target.startsWith(root + path.sep)) {
+    errors.push(`${label}: file escapes blueprint root: ${relative}`);
+    return null;
   }
   if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
-    error(`${label}: file does not exist or is not a file: ${relative}`); return null;
+    errors.push(`${label}: file does not exist or is not a file: ${relative}`);
+    return null;
   }
-  if (!fs.realpathSync(target).startsWith(`${fs.realpathSync(root)}${path.sep}`)) {
-    error(`${label}: file escapes blueprint root through symlink: ${relative}`); return null;
+  if (!fs.realpathSync(target).startsWith(fs.realpathSync(root) + path.sep)) {
+    errors.push(`${label}: file escapes blueprint root through symlink: ${relative}`);
+    return null;
   }
   return target;
 }
 
-if (!fs.existsSync(manifestPath)) {
-  error("missing manifest.yaml");
-} else {
-  manifest = fs.readFileSync(manifestPath, "utf8");
-  checkDuplicateKeys(manifest, "manifest.yaml");
-  for (const key of ["schema_version", "project_name", "blueprint_version", "blueprint_status", "development_authorization"]) {
-    if (!scalar(manifest, key)) error(`manifest.yaml: missing ${key}`);
+function fileList(entries, label) {
+  if (!Array.isArray(entries) || !entries.length) {
+    errors.push(label + " must be nonempty");
+    return [];
   }
-  const status = scalar(manifest, "blueprint_status");
-  if (status && !["draft", "review", "approved"].includes(status)) error(`manifest.yaml: invalid blueprint_status ${status}`);
-  manifestDevelopmentAuthorization = scalar(manifest, "development_authorization");
-  if (manifestDevelopmentAuthorization && !["not_granted", "granted"].includes(manifestDevelopmentAuthorization)) {
-    error(`manifest.yaml: invalid development_authorization ${manifestDevelopmentAuthorization}`);
+  const files = [];
+  for (const entry of entries) {
+    const relative = record(entry) ? entry.path : entry;
+    if (!text(relative)) {
+      errors.push(label + ": expected a path");
+      continue;
+    }
+    const target = safeFile(relative, label);
+    if (target) files.push({ relative, target });
   }
-  if (manifestDevelopmentAuthorization === "granted" && status !== "approved") {
-    error("manifest.yaml: development authorization requires an approved blueprint");
-  }
+  return files;
+}
 
-  canonicalFiles = sectionItems(manifest, "canonical_files") || [];
-  if (!canonicalFiles || !canonicalFiles.length) {
-    error("manifest.yaml: canonical_files must list at least one file");
-  } else {
-    for (const relative of canonicalFiles) {
-      const target = safeFile(relative, "canonical_files");
-      if (target) canonicalText.set(relative, fs.readFileSync(target, "utf8"));
+function checkState(data, file) {
+  if (!text(data.project_name)) errors.push(file + ": missing project_name");
+  if (!text(data.blueprint_version)) errors.push(file + ': blueprint_version must be a string. Quote versions such as "0.10".');
+  if (!["draft", "review", "approved"].includes(data.blueprint_status)) errors.push(file + ": invalid blueprint_status");
+  if (!["not_granted", "granted"].includes(data.development_authorization)) errors.push(file + ": invalid development_authorization");
+  if (data.development_authorization === "granted" && data.blueprint_status !== "approved") {
+    errors.push(file + ": development authorization requires an approved blueprint");
+  }
+}
+
+function checkViews(decisions = []) {
+  if (!Array.isArray(decisions)) {
+    errors.push("manifest.yaml: view_decisions must be a list");
+    return;
+  }
+  const seen = new Set();
+  for (const [index, item] of decisions.entries()) {
+    if (!record(item) || !text(item.concern_id)) {
+      errors.push(`view_decisions item ${index + 1}: missing concern_id`);
+      continue;
+    }
+    const label = "view_decisions " + item.concern_id;
+    if (seen.has(item.concern_id)) errors.push(label + ": duplicate concern_id");
+    seen.add(item.concern_id);
+    if (!["selected", "merged", "deferred", "not_applicable"].includes(item.disposition)) errors.push(label + ": invalid disposition");
+    if (!text(item.rationale)) errors.push(label + ": missing rationale");
+    if (item.disposition === "deferred" && !text(item.revisit_trigger)) errors.push(label + ": deferred item needs revisit_trigger");
+  }
+}
+
+function checkReady(data, file, manifest) {
+  if (data.blueprint_status !== "approved" || manifest.blueprint_status !== "approved") {
+    errors.push(file + ": ready handoff requires an approved blueprint");
+  }
+  for (const [owner, source] of [["manifest.yaml", manifest], [file, data]]) {
+    if (!Array.isArray(source.open_blockers) || source.open_blockers.length) {
+      errors.push(owner + ": ready handoff requires an explicit empty open_blockers list");
     }
   }
+  const validEvidence = item => text(item) || (record(item) && (text(item.command) || text(item.evidence) || text(item.path)));
+  if (!Array.isArray(data.validation) || !data.validation.length || !data.validation.every(validEvidence)) {
+    errors.push(file + ": ready handoff requires nonempty validation commands or evidence");
+  }
+  const recommendation = data.recommended_workflow;
+  if (!record(recommendation) || !text(recommendation.next_system)) {
+    errors.push(file + ": missing recommended_workflow.next_system");
+    return;
+  }
+  const actions = ["project-init", "project-personalize", "feature-init", "spec-revise"];
+  if (!text(recommendation.action) || (recommendation.next_system.trim() === "project-workflow" && !actions.includes(recommendation.action))) {
+    errors.push(file + ": missing or invalid recommended_workflow.action");
+  }
+}
 
-  const decisions = records(manifest, "view_decisions");
-  if (decisions?.length) {
-    const allowed = ["selected", "merged", "deferred", "not_applicable"];
-    const seenConcerns = new Set();
-    for (const [index, decision] of decisions.entries()) {
-      const label = decision.concern_id || `item ${index + 1}`;
-      if (!decision.concern_id) error(`view_decisions ${label}: missing concern_id`);
-      if (decision.concern_id && seenConcerns.has(decision.concern_id)) error(`view_decisions ${label}: duplicate concern_id`);
-      if (decision.concern_id) seenConcerns.add(decision.concern_id);
-      if (!allowed.includes(decision.disposition)) error(`view_decisions ${label}: invalid disposition`);
-      if (!decision.rationale || ["", "null", "~"].includes(decision.rationale)) error(`view_decisions ${label}: missing rationale`);
-      if (decision.disposition === "deferred" && (!decision.revisit_trigger || ["", "null", "~"].includes(decision.revisit_trigger))) {
-        error(`view_decisions ${label}: deferred item needs revisit_trigger`);
+function checkHandoff({ relative: file, data }, manifest) {
+  checkState(data, file);
+  if (!["draft", "ready", "stale"].includes(data.handoff_status)) errors.push(file + ": invalid handoff_status");
+  const stale = data.handoff_status === "stale";
+  for (const key of ["project_name", "blueprint_version", "development_authorization", "blueprint_status"]) {
+    if ((!stale || key === "project_name") && data[key] !== manifest[key]) errors.push(`${file}: ${key} differs from manifest.yaml`);
+  }
+  if (data.requires_development_authorization !== true) errors.push(file + ": requires_development_authorization must be true");
+  if (data.handoff_status === "ready") checkReady(data, file, manifest);
+  fileList(data.read_first, file + ": read_first");
+  if (!text(data.first_slice_id) || !Array.isArray(data.slice_refs) || !data.slice_refs.includes(data.first_slice_id)) {
+    errors.push(file + ": first_slice_id must belong to slice_refs");
+  }
+  for (const key of ["slice_refs", "decision_refs", "contract_refs", "confirmed_contracts"]) {
+    const refs = data[key];
+    if (key === "confirmed_contracts" && refs === undefined) continue;
+    if (!Array.isArray(refs) || !refs.every(text)) {
+      errors.push(`${file}: missing or invalid ${key}`);
+      continue;
+    }
+    for (const id of refs) {
+      if (!stale && !referencedIds.has(id)) errors.push(`${file}: unresolved ${key} ID ${id}`);
+    }
+  }
+}
+
+function validate(manifest) {
+  if (!record(manifest)) {
+    errors.push("manifest.yaml: expected a mapping");
+    return;
+  }
+  checkState(manifest, "manifest.yaml");
+  if (!text(manifest.schema_version) && !Number.isFinite(manifest.schema_version)) errors.push("manifest.yaml: missing schema_version");
+  checkViews(manifest.view_decisions);
+  const handoffs = [];
+  for (const { relative, target } of fileList(manifest.canonical_files, "manifest.yaml: canonical_files")) {
+    const source = fs.readFileSync(target, "utf8");
+    if (/\.ya?ml$/i.test(relative)) {
+      const data = parseYaml(source, relative);
+      if (/handoff/i.test(path.basename(relative)) || (record(data) && ("handoff_status" in data || "first_slice_id" in data))) {
+        if (!record(data)) errors.push(relative + ": expected a handoff mapping");
+        else handoffs.push({ relative, data });
+        continue;
       }
     }
+    // Semantic authority is a review concern. An ID cannot prove itself in a handoff.
+    for (const match of source.matchAll(/\b[A-Z][A-Z0-9]*-[A-Za-z0-9_-]+\b/g)) referencedIds.add(match[0]);
   }
+  for (const handoff of handoffs) checkHandoff(handoff, manifest);
+  const current = handoffs.filter(({ data }) => data.handoff_status !== "stale");
+  const ready = current.length === 1 && current[0].data.handoff_status === "ready";
+  const approved = manifest.blueprint_status === "approved";
+  if (approved && !ready) {
+    errors.push("manifest.yaml: approved canonical_files must include exactly one current, ready handoff");
+  }
+  if (requested && (!approved || !ready || path.normalize(requested) !== path.normalize(current[0].relative))) {
+    errors.push("--handoff must name the current ready handoff listed in manifest.yaml");
+  }
+  return current[0]?.data;
 }
 
-// Check presence, not document layout or semantic authority; those belong to review.
-const referencedIds = new Set();
-for (const [relative, content] of canonicalText) {
-  if (/^handoff_status:|^first_slice_id:/m.test(content) || /handoff.*\.ya?ml$/i.test(relative)) continue;
-  for (const match of content.matchAll(/\b[A-Z][A-Z0-9]*-[A-Za-z0-9_-]+\b/g)) referencedIds.add(match[0]);
-}
-for (const [relative, content] of canonicalText) {
-  if (!/^handoff_status:|^first_slice_id:/m.test(content) && !/handoff.*\.ya?ml$/i.test(relative)) continue;
-  checkDuplicateKeys(content, relative);
-  const handoffStatus = scalar(content, "handoff_status");
-  const handoffBlueprintStatus = scalar(content, "blueprint_status");
-  if (!["draft", "review", "approved"].includes(handoffBlueprintStatus)) error(`${relative}: invalid blueprint_status`);
-  if (!["draft", "ready", "stale"].includes(handoffStatus)) error(`${relative}: invalid handoff_status`);
-  for (const key of ["project_name", "blueprint_version", "development_authorization"]) {
-    const value = scalar(content, key);
-    if (!value) error(`${relative}: missing ${key}`);
-    if ((handoffStatus !== "stale" || key === "project_name") && value !== scalar(manifest, key)) {
-      error(`${relative}: ${key} differs from manifest.yaml`);
-    }
-  }
-  if (handoffStatus !== "stale" && handoffBlueprintStatus !== scalar(manifest, "blueprint_status")) {
-    error(`${relative}: blueprint_status differs from manifest.yaml`);
-  }
-  if (!/^requires_development_authorization:\s*true\s*$/m.test(content)) error(`${relative}: requires_development_authorization must be true`);
-  if (!["not_granted", "granted"].includes(scalar(content, "development_authorization"))) error(`${relative}: invalid development_authorization`);
-  if (scalar(content, "development_authorization") === "granted" && handoffBlueprintStatus !== "approved") {
-    error(`${relative}: development authorization requires approved content`);
-  }
-  if (handoffStatus === "ready") {
-    if (handoffBlueprintStatus !== "approved" || scalar(manifest, "blueprint_status") !== "approved") {
-      error(`${relative}: ready handoff requires an approved blueprint`);
-    }
-    for (const [owner, text] of [["manifest.yaml", manifest], [relative, content]]) {
-      const blockers = sectionItems(text, "open_blockers");
-      if (blockers === null || blockers.length) error(`${owner}: ready handoff requires an explicit empty open_blockers list`);
-    }
-  }
-  const readFirst = sectionItems(content, "read_first");
-  if (!readFirst?.length) error(`${relative}: read_first must be nonempty`);
-  for (const entry of readFirst || []) safeFile(entry, `${relative}: read_first`);
-  const slices = sectionItems(content, "slice_refs");
-  const first = scalar(content, "first_slice_id");
-  if (!first || !slices?.includes(first)) error(`${relative}: first_slice_id must belong to slice_refs`);
-  for (const key of ["slice_refs", "decision_refs", "contract_refs"]) {
-    const refs = sectionItems(content, key);
-    if (refs === null) { error(`${relative}: missing or invalid ${key}`); continue; }
-    for (const id of refs) {
-      if (handoffStatus !== "stale" && !referencedIds.has(id)) error(`${relative}: unresolved ${key} ID ${id}`);
-    }
-  }
-}
-
+const manifest = safeFile("manifest.yaml", "manifest.yaml");
+const selected = manifest && validate(parseYaml(fs.readFileSync(manifest, "utf8"), "manifest.yaml"));
 if (errors.length) {
   console.error(`Blueprint validation failed (${errors.length}):`);
   for (const item of errors) console.error(`- ${item}`);
   process.exit(1);
 }
 console.log(`Blueprint validation OK: ${root}`);
+if (requested) {
+  const { blueprint_version, development_authorization, first_slice_id } = selected;
+  console.log(JSON.stringify({ blueprint_version, development_authorization, first_slice_id }));
+}

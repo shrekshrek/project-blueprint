@@ -24,9 +24,11 @@ A lean project may merge these if one clear view answers both concerns.
 | Critical runtime behavior | Sequence/Runtime | Async flow, compensation, external integration, critical journey |
 | Complex lifecycle | State model | Approval, concurrency, or nontrivial transitions |
 | High-risk internals | Component/Building Block L2 | Complex or volatile container |
+| Shared information meaning | Conceptual information model | Producers and consumers need common definitions |
 | Relational business data | Conceptual model + logical ER | Cardinality and constraints affect development |
-| Knowledge semantics | Ontology/Graph | Traversal, inference, taxonomy, or knowledge governance |
+| Knowledge semantics | Ontology/Graph | Relationships, traversal, inference, taxonomy or knowledge governance |
 | RAG information shape | Document/Chunk/Embedding/Index model | Retrieval or cited generation |
+| Event-driven lifecycle | Event schemas and state models | Events trigger or record state transitions |
 | Data movement | Data Flow/Lineage | ETL, ingestion, multiple stores, or compliance lineage |
 | Security boundaries | Trust-boundary DFD / identity flow | Sensitive data, multi-tenancy, compliance, or network crossing |
 | Runtime topology | Deployment | Multiple runtimes, scale, private deployment, or availability |

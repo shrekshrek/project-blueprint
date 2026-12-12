@@ -2,14 +2,14 @@
 name: model-users-and-journeys
 description: "Model users and journeys during Blueprint planning or explicit project-level journey planning; not ordinary feature interaction or layout work."
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # model-users-and-journeys
 
-Match the user's language and preserve file language. Read [the action](../plan-project/resources/docs/actions/model-users-and-journeys.md) and [the shared conventions](../plan-project/resources/docs/actions/README.md) completely and follow both.
+Match the user's language and preserve file language. Read and follow [the full action](../plan-project/resources/docs/actions/model-users-and-journeys.md) and the [shared conventions section](../plan-project/resources/docs/actions/README.md#shared-conventions).
 
-Use these references when the action or assigned reviewer calls for them:
+References as needed by the action or reviewer
 
-- [docs/methodology/interaction-and-routing.md#decision-aids](../plan-project/resources/docs/methodology/interaction-and-routing.md#decision-aids)
-- [docs/methodology/](../plan-project/resources/docs/methodology/)
+- [interaction-and-routing.md#decision-aids](../plan-project/resources/docs/methodology/interaction-and-routing.md#decision-aids)
+- [methodology](../plan-project/resources/docs/methodology/)
