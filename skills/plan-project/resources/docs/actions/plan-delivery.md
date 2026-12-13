@@ -1,8 +1,3 @@
----
-name: plan-delivery
-description: "Turn a confirmed blueprint into vertical learning slices and an AI-ready development handoff without starting implementation."
----
-
 # plan-delivery
 
 ## Use when
@@ -28,7 +23,7 @@ Confirmed charter and scope, scenarios, domain/data ownership, selected architec
 
 ## Outputs
 
-Ordered slices, first-slice rationale, validation plan, dependency/learning map, decision candidates, and development handoff.
+Ordered slices with first-slice rationale, dependencies, learning goals, validation and decision candidates. Point the handoff to the plan and keep required fields self-contained.
 
 ## Completion
 

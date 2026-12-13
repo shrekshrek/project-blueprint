@@ -2,9 +2,7 @@
 
 ## Principles
 
-Canonical artifacts are Markdown, YAML, and Mermaid. Optional decision aids may use HTML, images or PDF; they support communication, while accepted behavior remains in the canonical source. They are not production deliverables or proof of implementation.
-
-Use one conceptual contract at all depths. Lean projects may merge Markdown sections; standard projects may use separate files; enterprise and subsystem work may add focused packages. Do not maintain three divergent template sets.
+Keep accepted decisions in Markdown, YAML or Mermaid at any depth. HTML, images and PDFs can aid decisions but serve neither as deliverables nor implementation proof. Use one contract across projects.
 
 ## Storage convention
 
@@ -14,15 +12,18 @@ handoff in that directory; subsystem packages may live below it. A standalone bl
 directory with the same root layout. Existing projects may retain another location when `manifest.yaml` and
 its `canonical_files` make the root unambiguous; do not migrate files only to satisfy this convention.
 
-Link to an existing diagram when it already explains the decision. Embed a new diagram when possible in the Blueprint document that owns the decision. If installed, Archify can generate interactive HTML for exploring nodes or tracing paths. Generate and validate standalone diagrams in a temporary directory outside the project, then copy the final HTML and its editable source beside that document and link to the HTML with a relative path.
+For a small project, default to one planning document including delivery, plus `manifest.yaml` and the handoff when due.
+Split only for distinct ownership, review, lifecycle, complexity or material risk.
+Define each decision once. Cite its ID or section in checks and slices. Keep state and references in the manifest,
+the minimum `read_first` set in the handoff, and findings and disposition in reviews.
 
-Organize content by project risk, purpose, ownership and reading needs. Merge related material when it remains clear; split it for independent review, lifecycle, complexity or a material concern. File and view counts are outcomes, not planning targets.
-
-Keep the source compact by ownership: define a decision in one place, refer to its stable ID elsewhere, and let the handoff point to read-first material instead of reproducing it. Reviews contain findings and disposition changes, not a second summary of the blueprint. Applicability and omission records should be brief unless their rationale affects a decision.
+Reuse a relevant diagram or embed one at its owner. If installed, Archify can generate interactive HTML for tracing paths or exploring nodes.
+Generate and validate standalone diagrams outside the project in a temporary directory. Copy final HTML and
+editable source beside the owner and link the HTML relatively.
 
 ## Minimum blueprint
 
-A blueprint needs these concepts, whether merged or separate:
+Cover these points together where possible. They need no separate headings or tables.
 
 - `manifest.yaml`: state, sources, artifact decisions, blockers, blueprint approval, development authorization, and version;
 - project charter: problem, outcomes, feasibility, constraints, success, and non-goals;
@@ -32,32 +33,23 @@ A blueprint needs these concepts, whether merged or separate:
 
 ## Conditional artifacts
 
-Create only when they resolve a material concern:
-
-- users, scenarios, journeys, or service blueprint;
-- capability and module map;
-- domain model or DDD context map;
-- architecture view set;
-- data model set;
-- quality/risk register;
-- subsystem package;
-- MVP slice plan.
-
-Record a merged, deferred or not-applicable disposition only when the omission affects a material decision or future work; keep its reason and any useful revisit trigger.
+Add only what resolves a material concern. Options include actors, scenarios, journeys or service blueprints,
+capability/module maps, domain/context maps, architecture or data views, quality/risk registers,
+subsystem packages and MVP slice plans.
 
 ## Assertion states
 
-For material planning choices use:
+For material choices, use these states in structured fields. In prose, use the reader's language.
+A heading such as “已确认的规则” is enough for the group. Avoid repeating a status code on every line.
 
 - `confirmed`: accepted by the user or inherited from an applicable accepted contract;
 - `assumption`: used provisionally with a validation action;
 - `deferred`: intentionally postponed with a revisit trigger;
 - `out_of_scope`: excluded from this scope.
 
-Cited evidence establishes facts and constraints, not acceptance of a proposed solution. Describe facts with
-their sources and verification limits; reserve `confirmed` for accepted choices. Derived retention, retry,
-ownership or failure behavior needs acceptance
-when it materially changes outcomes, risk or cost. Ordinary detail within accepted boundaries may be resolved directly.
+Cite facts and verification limits. Approval covers only the choices presented and accepted.
+Keep other suggestions out of requirements and acceptance checks. Confirm derived retention, retry,
+ownership or failure rules that change outcomes, risk or cost materially. Resolve ordinary details directly.
 
 ## Stable identity
 
@@ -67,7 +59,8 @@ Give referenced items one clear definition, with status, rationale, source and o
 
 ## View decision record
 
-For a material concern whose disposition affects a decision or later work, record:
+Record only concerns whose disposition affects a decision, risk or later work. Skip routine omissions.
+Group only concerns sharing the same disposition, rationale and revisit trigger. Preserve distinct owners and sources. Each entry covers
 
 - concern and stakeholder;
 - disposition: `selected`, `merged`, `deferred`, or `not_applicable`;

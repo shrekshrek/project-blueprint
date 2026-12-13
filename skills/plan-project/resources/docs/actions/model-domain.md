@@ -1,8 +1,3 @@
----
-name: model-domain
-description: "Clarify domain rules and ownership during Blueprint planning or explicit project-level domain planning; not ordinary feature rules or internal refactoring."
----
-
 # model-domain
 
 ## Use when
@@ -25,7 +20,7 @@ Charter, scenarios, capabilities/modules, glossary, current models for rebaselin
 
 ## Outputs
 
-Ubiquitous-language glossary, subdomain/context map when applicable, rule and invariant catalog, ownership decisions, integration contracts, and open conflicts.
+Glossary and rules with owners, invariants, integration contracts and open conflicts. Map subdomains and contexts only where boundaries matter.
 
 ## Completion
 

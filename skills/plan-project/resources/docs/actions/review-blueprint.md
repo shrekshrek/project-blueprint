@@ -1,8 +1,3 @@
----
-name: review-blueprint
-description: "Independently review a blueprint using risk-routed product, evidence, domain-data, architecture, and consistency roles before handoff or after major revision."
----
-
 # review-blueprint
 
 ## Use when

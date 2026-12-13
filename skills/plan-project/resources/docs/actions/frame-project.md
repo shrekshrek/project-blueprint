@@ -1,8 +1,3 @@
----
-name: frame-project
-description: "Frame project value, feasibility and constraints within Blueprint planning or an explicit project-framing request; open-ended project inception belongs to plan-project, not this specialist."
----
-
 # frame-project
 
 ## Use when
@@ -26,7 +21,7 @@ Project idea or charter, stakeholder statements, business evidence, existing sys
 
 ## Outputs
 
-Charter, feasibility decision, success measures, constraints, glossary seed, non-goals, research/validation questions, and unresolved blockers.
+A charter covering the decision, success measures, constraints, initial terms, non-goals, validation questions and blockers. Update an existing charter in place.
 
 ## Completion
 

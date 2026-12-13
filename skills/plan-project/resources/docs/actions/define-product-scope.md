@@ -1,8 +1,3 @@
----
-name: define-product-scope
-description: "Define project capabilities, MVP and non-goals during Blueprint planning or explicit project-level scope planning; not ordinary feature scope changes."
----
-
 # define-product-scope
 
 ## Use when
@@ -25,7 +20,7 @@ Charter, scenarios/journeys, constraints, current product behavior for rebaselin
 
 ## Outputs
 
-Capability/module map, MVP boundary, later/deferred/excluded scope, success and acceptance signals, dependency map, and unresolved decisions.
+Map capabilities to modules and dependencies. Mark MVP, later, deferred and excluded scope alongside success signals, acceptance and open decisions.
 
 ## Completion
 

@@ -1,8 +1,3 @@
----
-name: model-data
-description: "Model data ownership, representations and lifecycle during Blueprint planning or explicit project-level data planning; not ordinary feature schema changes."
----
-
 # model-data
 
 ## Use when
@@ -24,7 +19,7 @@ Scenarios, domain concepts and owners, system responsibilities, data uses, lifec
 
 ## Outputs
 
-Selected data model set, definitions, ownership/lifecycle controls, contracts, classification/retention, migration concerns, and physical schemas at the depth needed for the decision, with unresolved choices identified.
+Record definitions, owners, lifecycle controls and unresolved choices with each selected model. Link existing contracts and schemas, documenting only changes and migration concerns.
 
 ## Completion
 
