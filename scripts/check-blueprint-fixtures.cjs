@@ -184,6 +184,19 @@ ready("YAML numbers cannot collapse distinct version strings", edit => {
 }, "blueprint_version");
 
 const views = /view_decisions:[\s\S]*?(?=open_blockers:)/;
+ready("one plan owns the rule and slice, handoff only references them", edit => {
+  edit(manifest, views, "");
+  edit(charter, "The first slice", "DEC-001. Past entries are read-only.\n\nThe first slice");
+  edit(handoff, "decision_refs: []", "decision_refs: [DEC-001]");
+});
+ready("a suggestion in the handoff cannot supply a missing plan decision", edit => {
+  edit(handoff, "decision_refs: []", "decision_refs: [DEC-001]");
+  edit(handoff, "decision_candidates: []", "decision_candidates: [DEC-001]");
+}, "unresolved decision_refs");
+ready("minimal plan still needs a resolvable slice", edit => {
+  edit(manifest, views, "");
+  edit(charter, "SLC-001", "SLC-002");
+}, "unresolved slice_refs");
 for (const [name, file, from, to, diagnostic] of [
   ["omitted view decisions", manifest, views, ""],
   ["empty view decisions", manifest, views, "view_decisions: []\n"],

@@ -28,7 +28,7 @@ Confirmed charter and scope, scenarios, domain/data ownership, selected architec
 
 ## Outputs
 
-Ordered slices, first-slice rationale, validation plan, dependency/learning map, decision candidates, and development handoff.
+Ordered slices with first-slice rationale, dependencies, learning goals, validation and decision candidates. Point the handoff to the plan and keep required fields self-contained.
 
 ## Completion
 

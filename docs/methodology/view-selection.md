@@ -38,7 +38,7 @@ Quality scenarios, principles, interface contracts, and evolution strategy often
 
 ## Enterprise knowledge-platform concerns
 
-A reference blueprint with many navigation sections is a concern catalog, not a required view count. Map every relevant concern to `selected`, `merged`, `deferred`, or `not_applicable`; do not create one skill or one diagram per reference section.
+Evaluate relevant concerns even when one view covers several. Use the [view decision record](artifact-contract.md#view-decision-record) only for material dispositions. Reference sections do not require matching diagrams, skills or omission lists.
 
 Typical concern groups are: users and journeys, knowledge/domain semantics, ingestion and governance, retrieval/AI runtime, integrations, security and tenancy, operations and resilience, analytics and feedback, migration, and delivery.
 

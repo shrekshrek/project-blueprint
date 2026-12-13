@@ -2,7 +2,7 @@
 
 ## Conversation ownership
 
-`plan-project` is the conversation manager. Specialist actions and support roles produce bounded results; the manager explains recommendations, reconciles disagreements, and asks the user for decisions.
+`plan-project` explains specialist recommendations, reconciles disagreements and asks the user for decisions.
 
 The manager accepts three entry styles:
 
@@ -14,7 +14,7 @@ Persist these as `guided`, `context_dump`, and `best_guess` in machine-readable 
 
 ## Planning state
 
-Track at least:
+Track at least the following, referencing existing decisions.
 
 - project mode: `greenfield`, `rebaseline`, or `review`;
 - current scope and optional parent scope;
@@ -29,16 +29,17 @@ Apply the [storage convention](artifact-contract.md#storage-convention) before c
 
 ## Planning economy
 
-Spend effort where it reduces uncertainty or establishes a boundary. A complex project may need broad coverage.
+For a simple project, start with one everyday task, the rules it depends on, what can go wrong and
+how to check the first useful result. Leave optional features and implementation choices out of the MVP
+unless required or agreed. Expand [material concerns](#next-action-selection) where risk or complexity warrants it.
 
-1. **Explore** — cover the applicable concerns, gather material or volatile evidence, surface conflicts, model
-   users/domain/data/architecture concerns, and compare alternatives when they can change the direction.
-2. **Converge** — confirm boundaries, owners, authoritative data, quality risks, selected views, delivery slices
-   and handoff. Merge, defer or omit work that can no longer change a decision.
+1. **Explore** users, domain, data and architecture as applicable. Surface conflicts. Use specialists and
+   external evidence for consequential gaps or volatile facts. Compare alternatives only when outcomes differ.
+2. **Converge** on boundaries, owners, authoritative data, quality risks, views, slices and handoff.
+   Review scope after exploration and at convergence. Reopen discovery for missing material evidence.
 
-Expand material concerns according to [next-action selection](#next-action-selection). Skip speculative framework or future-feature detail. Dispatch specialists and gather external evidence when findings can materially change the model. Review the selected scope after exploration and at convergence, returning to discovery if material evidence is missing.
-
-Choose approaches by correctness, clarity, feasibility, delivery and verification cost, compatibility and maintenance. A broader redesign may be simpler overall than local patches. Investigate missing facts first; recommend an approach, and discuss alternatives when their consequences materially differ.
+Recommend the clearest feasible approach considering correctness, delivery and verification cost,
+compatibility and maintenance. A broader redesign may be simpler than local patches.
 
 ## Next-action selection
 
@@ -54,7 +55,7 @@ Recommend one decision cluster and explain why it comes next. Group related ques
 
 ## Interaction loop
 
-Follow the [plan-project workflow](../actions/plan-project.md#workflow). Within the selected action, propose a professional draft before asking for missing input; distinguish facts, accepted choices and proposals when explaining material changes. Continue authorized planning after resolving consequential choices, and record the exact resume point when the user pauses.
+Propose a draft in conversation before asking for missing input. Distinguish facts, accepted choices and proposals. Continue authorized planning after resolving consequential choices. Save the exact resume point on pause.
 
 ## Decision aids
 

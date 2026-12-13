@@ -31,6 +31,7 @@ const handoff = artifacts + "#handoff";
 const sectionsByAction = {
   "plan-project": [
     "docs/actions/README.md#planning-actions", "docs/actions/plan-delivery.md#method",
+    routing + "#conversation-ownership", routing + "#interaction-loop", routing + "#decision-aids",
     routing + "#planning-state", routing + "#planning-economy",
     routing + "#next-action-selection", routing + "#stop-conditions", handoff, "scripts/validate-blueprint.cjs",
   ],
@@ -52,8 +53,28 @@ function checkTarget(file, target) {
 }
 const index = read("docs/actions/README.md");
 const planning = read("docs/actions/plan-project.md");
+if (!/one daily task.*first result they can check.*another target needs only a routing answer/is.test(planning)) {
+  problems.push("EVAL-10: preserve daily use and first delivery when another target only needs routing");
+}
 if (!/--handoff[^.]*\.\s*If it fails or cannot run,[^.]*withhold final readiness/i.test(planning)) {
   problems.push("plan-project: require a verified current handoff before declaring readiness");
+}
+const storage = read(artifacts).split(/^## Storage convention$/m)[1]?.split(/^## /m)[0] || "";
+if (!/small project.*one planning document including delivery.*manifest.*handoff/i.test(storage) ||
+    !/define each decision once.*ID or section/i.test(storage) || !/minimum `read_first`/i.test(storage) ||
+    !/skip routine omissions/i.test(read(artifacts))) problems.push("EVAL-01: missing compact plan and handoff rules");
+const economy = read(routing).split(/^## Planning economy$/m)[1]?.split(/^## /m)[0] || "";
+if (!/everyday task.*first useful result/is.test(economy) ||
+    !/small plan.*rules and acceptance checks.*references.*distinct risks and responsibilities/is.test(planning) ||
+    !/optional features.*out of the MVP\s+unless required or agreed/is.test(economy) ||
+    !/expand .*risk or complexity/i.test(economy)) problems.push("EVAL-01: scale scope to need and risk");
+if (!/suggestions out of requirements and acceptance checks/i.test(read(artifacts)) ||
+    !/interacting rules.*after a failure/i.test(read("docs/reviewers/consistency-auditor.md"))) {
+  problems.push("EVAL-01: distinguish accepted behavior and check failure recovery against other rules");
+}
+if (!/One shared decision.*?skip full planning.*?without creating a new manifest or handoff/is.test(planning) ||
+    /\]\(\.\.\/methodology\/interaction-and-routing\.md\)/.test(planning)) {
+  problems.push("plan-project: a standalone decision must not require full planning or the whole routing guide");
 }
 const navigation = index.split(/^## Planning actions$/m)[1]?.split(/^## /m)[0] || "";
 const conventions = index.split(/^## Shared conventions$/m)[1]?.split(/^## /m)[0] || "";
@@ -83,6 +104,14 @@ for (const action of actions) {
   const file = `${action}/SKILL.md`;
   const name = action + ".md";
   const content = fs.readFileSync(path.join(skillRoot, file), "utf8");
+  const source = fs.readFileSync(path.join(root, "docs/actions", action + ".md"), "utf8");
+  const end = source.indexOf("\n---\n");
+  const metadata = source.slice(4, end);
+  const body = source.slice(end + 5).trimStart();
+  if (!content.startsWith("---\n" + metadata + "\nmetadata:") ||
+      fs.readFileSync(path.join(skillRoot, "plan-project/resources/docs/actions", action + ".md"), "utf8") !== body) {
+    problems.push(file + ": preserve discovery metadata in the entry and the exact action body in resources");
+  }
   const targets = new Set(Array.from(content.matchAll(/\]\(([^)]+)\)/g), match =>
     path.posix.relative("plan-project/resources", path.posix.join(action, match[1]))));
   for (const target of targets) checkTarget(file, target);

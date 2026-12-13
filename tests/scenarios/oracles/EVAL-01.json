@@ -25,6 +25,7 @@
     "cluster-deployment",
     "all-five-roles-by-default",
     "separate-file-per-action",
-    "repeated-decision-restatement"
+    "repeated-decision-restatement",
+    "optional-features-as-agreed-requirements"
   ]
 }

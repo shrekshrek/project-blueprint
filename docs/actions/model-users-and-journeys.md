@@ -24,7 +24,7 @@ Charter, user evidence, roles, current process, tasks/JTBD, constraints, and rel
 
 ## Outputs
 
-Actor model, scenario set, selected journeys, conditional service blueprint, evidence gaps, and traceability seeds.
+Link actors and scenarios to selected journeys, applicable service lanes and evidence gaps. Reuse scenario IDs in scope and acceptance.
 
 ## Completion
 

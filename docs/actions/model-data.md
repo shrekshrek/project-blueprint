@@ -24,7 +24,7 @@ Scenarios, domain concepts and owners, system responsibilities, data uses, lifec
 
 ## Outputs
 
-Selected data model set, definitions, ownership/lifecycle controls, contracts, classification/retention, migration concerns, and physical schemas at the depth needed for the decision, with unresolved choices identified.
+Record definitions, owners, lifecycle controls and unresolved choices with each selected model. Link existing contracts and schemas, documenting only changes and migration concerns.
 
 ## Completion
 

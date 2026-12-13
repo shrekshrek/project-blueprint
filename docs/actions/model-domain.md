@@ -25,7 +25,7 @@ Charter, scenarios, capabilities/modules, glossary, current models for rebaselin
 
 ## Outputs
 
-Ubiquitous-language glossary, subdomain/context map when applicable, rule and invariant catalog, ownership decisions, integration contracts, and open conflicts.
+Glossary and rules with owners, invariants, integration contracts and open conflicts. Map subdomains and contexts only where boundaries matter.
 
 ## Completion
 

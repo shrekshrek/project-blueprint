@@ -25,7 +25,7 @@ Charter, scenarios/journeys, constraints, current product behavior for rebaselin
 
 ## Outputs
 
-Capability/module map, MVP boundary, later/deferred/excluded scope, success and acceptance signals, dependency map, and unresolved decisions.
+Map capabilities to modules and dependencies. Mark MVP, later, deferred and excluded scope alongside success signals, acceptance and open decisions.
 
 ## Completion
 

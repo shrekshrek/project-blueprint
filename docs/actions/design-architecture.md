@@ -15,7 +15,7 @@ Confirmed scenarios, scope/modules, domain ownership, quality goals, constraints
 
 ## Method
 
-1. Create a concern register: stakeholder, concern, quality goal, blocked decision, risk, and source.
+1. Identify the stakeholder, quality goal, blocked decision, risk and source for each material concern. Reuse existing view decisions as the register when sufficient.
 2. Read [view selection](../methodology/view-selection.md) and apply its [minimum evaluation](../methodology/view-selection.md#minimum-evaluation). Add views from the [conditional catalog](../methodology/view-selection.md#conditional-catalog) only for listed concerns.
 3. Define responsibilities, owners, interfaces, trust boundaries, failure behavior, observability and rationale in text before or beside diagrams.
 4. Compare structures against existing systems, deployment, scale, resilience, data, security and team constraints. Choose by total delivery and maintenance cost.
@@ -25,7 +25,7 @@ Confirmed scenarios, scope/modules, domain ownership, quality goals, constraints
 
 ## Outputs
 
-Concern register, selected view set, architecture principles, system responsibilities, integration contracts, quality tradeoffs, decision candidates, and view-decision records.
+Link concerns to selected views, responsibilities, principles, integration contracts, quality tradeoffs and decision candidates. Keep each disposition in one place.
 
 ## Completion
 

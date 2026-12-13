@@ -26,7 +26,7 @@ Project idea or charter, stakeholder statements, business evidence, existing sys
 
 ## Outputs
 
-Charter, feasibility decision, success measures, constraints, glossary seed, non-goals, research/validation questions, and unresolved blockers.
+A charter covering the decision, success measures, constraints, initial terms, non-goals, validation questions and blockers. Update an existing charter in place.
 
 ## Completion
 
